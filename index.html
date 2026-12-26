@@ -242,11 +242,31 @@
   .copy-uid.copied{color:var(--cyan);border-color:var(--cyan);opacity:1;}
   .copy-uid:focus-visible{outline:2px solid var(--red);outline-offset:2px;}
   .copy-uid svg{width:13px;height:13px;}
+
+  /* hands the map UID to Trackmania's URL handler; Openplanet does the rest */
+  .play-map{
+    flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;border-radius:7px;text-decoration:none;
+    border:1px solid var(--red-line);color:var(--red);background:var(--red-fill);
+    opacity:.55;transition:.15s;
+  }
+  tbody tr:hover .play-map,.play-map:focus-visible{opacity:1;}
+  .play-map:hover{background:var(--red);color:var(--white);border-color:var(--red);}
+  .play-map:focus-visible{outline:2px solid var(--red);outline-offset:2px;}
+  .play-map svg{width:12px;height:12px;}
+
+  .table-hint{
+    margin:-6px 0 16px;font-family:'Geist Mono',monospace;font-size:10.5px;
+    letter-spacing:.08em;line-height:1.8;color:var(--muted-dim);
+  }
+  .table-hint b{color:var(--red);font-weight:600;}
   @media(hover:none){
-    /* no hover to reveal it on touch, and 26px is a poor thumb target -
-       widen the hit area to ~44px without disturbing the row layout */
-    .copy-uid{opacity:1;position:relative;}
-    .copy-uid::after{content:'';position:absolute;inset:-9px;}
+    /* no hover to reveal them on touch, and 26px is a poor thumb target - grow
+       the hit area to 34x44 without disturbing the row layout. Sideways growth
+       stays under the 10px gap between the two, so neither steals the other's
+       taps and the map name keeps its own edge. */
+    .copy-uid,.play-map{opacity:1;position:relative;}
+    .copy-uid::after,.play-map::after{content:'';position:absolute;inset:-9px -4px;}
   }
 
   /* ---------- most maps built ---------- */
@@ -832,6 +852,7 @@
         </div>
       </div>
 
+      <p class="table-hint"><b>&#9654;</b> opens the map in Trackmania (needs <a class="map-link" href="https://openplanet.dev" target="_blank" rel="noopener">Openplanet</a>) &middot; the next icon copies its UID &middot; the name opens trackmania.io</p>
       <div class="panel">
         <div class="table-scroll">
           <table>
@@ -1007,6 +1028,8 @@
           </div>
         </div>
 
+        <p class="table-hint"><b>&#9654;</b> opens the map in Trackmania (needs <a class="map-link" href="https://openplanet.dev" target="_blank" rel="noopener">Openplanet</a>) &middot; the next icon copies its UID &middot; the name opens trackmania.io</p>
+
         <div class="panel">
           <div class="table-scroll">
             <table>
@@ -1125,14 +1148,7 @@ function renderMaps(){
 
   document.getElementById('mapsBody').innerHTML = rows.map(m=>`
     <tr>
-      <td class="map-name">
-        <div class="row">
-          <a class="map-link" href="https://trackmania.io/#/leaderboard/${encodeURIComponent(m.mapUid)}" target="_blank" rel="noopener" title="Open on trackmania.io">${escapeHtml(stripTmFormatting(m.name))}</a>
-          <button class="copy-uid" type="button" data-uid="${escapeHtml(m.mapUid)}" title="Copy map UID" aria-label="Copy map UID">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"></rect><path d="M10.5 3.5v-.6a1.4 1.4 0 0 0-1.4-1.4H3.4A1.4 1.4 0 0 0 2 2.9v5.7a1.4 1.4 0 0 0 1.4 1.4h.6"></path></svg>
-          </button>
-        </div>
-      </td>
+      ${mapNameCell(m)}
       <td class="map-author">${escapeHtml(stripTmFormatting(m.authorName))}</td>
       <td class="mono-cell">${formatTime(m.authorScore)}</td>
       <td>
@@ -1807,14 +1823,7 @@ function myRender(){
   }
   body.innerHTML = rows.map(m => `
     <tr>
-      <td class="map-name">
-        <div class="row">
-          <a class="map-link" href="https://trackmania.io/#/leaderboard/${encodeURIComponent(m.mapUid)}" target="_blank" rel="noopener" title="Open on trackmania.io">${escapeHtml(stripTmFormatting(m.name))}</a>
-          <button class="copy-uid" type="button" data-uid="${escapeHtml(m.mapUid)}" title="Copy map UID" aria-label="Copy map UID">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"></rect><path d="M10.5 3.5v-.6a1.4 1.4 0 0 0-1.4-1.4H3.4A1.4 1.4 0 0 0 2 2.9v5.7a1.4 1.4 0 0 0 1.4 1.4h.6"></path></svg>
-          </button>
-        </div>
-      </td>
+      ${mapNameCell(m)}
       <td class="map-author">${escapeHtml(stripTmFormatting(m.authorName))}</td>
       <td class="mono-cell">${formatTime(m.authorScore)}</td>
       <td>${m.atCount > 0
@@ -2132,6 +2141,30 @@ function agoText(iso){
   const m = s / 60;   if(m < 90) return Math.round(m) + 'm ago';
   const hr = m / 60;  if(hr < 36) return Math.round(hr) + 'h ago';
   return Math.round(hr / 24) + 'd ago';
+}
+
+// The map cell is identical on the Maps tab and on My ATs, so it lives here.
+// Three things hang off one map UID: the name opens trackmania.io, the arrow
+// hands the UID to the game, the icon copies it.
+//
+// trackmania:// is registered by Trackmania itself, but the /openplanet/play/
+// path is served by the Play plugin that ships with Openplanet — without
+// Openplanet installed the link goes nowhere, which is why the hint above each
+// table says so. Same URL shape trackmania.io uses.
+function mapNameCell(m){
+  const uid = escapeHtml(m.mapUid);
+  return `
+      <td class="map-name">
+        <div class="row">
+          <a class="map-link" href="https://trackmania.io/#/leaderboard/${encodeURIComponent(m.mapUid)}" target="_blank" rel="noopener" title="Open on trackmania.io">${escapeHtml(stripTmFormatting(m.name))}</a>
+          <a class="play-map" href="trackmania://openplanet/play/nadeo/${uid}" title="Play in game — needs Openplanet" aria-label="Play this map in Trackmania (needs Openplanet)">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.2 2.6a.7.7 0 0 1 1.06-.6l8 5.4a.7.7 0 0 1 0 1.2l-8 5.4a.7.7 0 0 1-1.06-.6z"></path></svg>
+          </a>
+          <button class="copy-uid" type="button" data-uid="${uid}" title="Copy map UID" aria-label="Copy map UID">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"></rect><path d="M10.5 3.5v-.6a1.4 1.4 0 0 0-1.4-1.4H3.4A1.4 1.4 0 0 0 2 2.9v5.7a1.4 1.4 0 0 0 1.4 1.4h.6"></path></svg>
+          </button>
+        </div>
+      </td>`;
 }
 
 function formatTime(ms){

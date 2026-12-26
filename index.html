@@ -406,6 +406,10 @@
     text-transform:uppercase;color:var(--red);
   }
   .wr-name{font-size:29px;font-weight:600;letter-spacing:-0.03em;line-height:1.22;word-break:break-word;}
+  .wr-from{
+    font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);
+  }
   .wr-drop{
     background:transparent;border:1px solid var(--red-line);color:var(--red);
     font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.16em;
@@ -436,17 +440,90 @@
   }
   .wp-input::placeholder{color:var(--muted-dim);}
   .wp-input:focus{background:rgba(255,255,255,.02);}
+  .wp-input[hidden]{display:none;}
+  .wp-input[readonly]{color:var(--muted);cursor:default;}
   .wp-foot{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;}
   .wp-btn{
     font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
     color:var(--muted);background:transparent;border:1px solid var(--line);
     padding:9px 14px;border-radius:100px;cursor:pointer;transition:.15s;
   }
-  .wp-btn:hover{color:var(--white);border-color:var(--line-strong);background:var(--surface-2);}
+  .wp-btn:hover:not(:disabled){color:var(--white);border-color:var(--line-strong);background:var(--surface-2);}
+  .wp-btn:disabled{opacity:.35;cursor:not-allowed;}
   .wp-btn:focus-visible{outline:2px solid var(--red);outline-offset:2px;}
 
+  /* theme draw */
+  .wheel-side{display:flex;flex-direction:column;gap:18px;min-width:0;}
+  .draw-intro{
+    color:var(--muted);font-size:15px;line-height:1.65;max-width:660px;
+    margin:0 0 20px;text-wrap:pretty;
+  }
+  .draw-intro[hidden]{display:none;}
+  .draw-intro b{color:var(--white);font-weight:600;}
+  .draw-intro code{
+    font-family:'Geist Mono',monospace;font-size:13px;color:var(--cyan);
+    background:rgba(31,204,204,.09);border-radius:4px;padding:1px 6px;
+  }
+
+  .draw-now{
+    width:100%;max-width:400px;border:1px solid var(--line);border-radius:12px;
+    background:var(--surface-2);padding:15px 18px;text-align:center;
+    display:flex;flex-direction:column;gap:5px;
+  }
+  .draw-now[hidden]{display:none;}
+  .dn-label{
+    font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--muted-dim);
+  }
+  .dn-name{font-size:25px;font-weight:600;letter-spacing:-0.03em;line-height:1.2;word-break:break-word;}
+  .dn-sub{
+    font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted-dim);line-height:1.6;
+  }
+  .draw-now.done{border-color:rgba(31,204,204,.4);background:rgba(31,204,204,.08);}
+  .draw-now.done .dn-name{color:var(--cyan);}
+  .draw-now.stuck{border-color:var(--red-line);background:var(--red-soft);}
+  .draw-now.stuck .dn-sub{color:var(--red);}
+
+  .wp-note{
+    padding:0 18px 14px;font-family:'Geist Mono',monospace;font-size:10.5px;
+    line-height:1.8;letter-spacing:.04em;color:var(--muted-dim);
+  }
+  .wp-note[hidden]{display:none;}
+  .wp-note .warn{color:var(--red);display:block;}
+
+  .draw-board{
+    border:1px solid var(--line);border-radius:12px;background:var(--surface);
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  .draw-board[hidden]{display:none;}
+  .draw-list{list-style:none;margin:0;padding:6px 0;max-height:400px;overflow:auto;}
+  .draw-row{
+    display:flex;align-items:baseline;gap:10px;width:100%;
+    padding:9px 18px;font-family:inherit;font-size:14px;line-height:1.45;
+    border:0;border-left:2px solid transparent;background:transparent;
+    color:var(--white);text-align:left;
+  }
+  .dr-who{font-weight:600;flex-shrink:0;}
+  .dr-got{color:var(--muted);min-width:0;word-break:break-word;}
+  .dr-from{
+    font-family:'Geist Mono',monospace;font-size:9px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted-dim);margin-left:auto;
+    flex-shrink:0;padding-left:6px;
+  }
+  .draw-row.wait .dr-got{color:var(--muted-dim);font-style:italic;}
+  .draw-row.done{border-left-color:var(--red);}
+  .draw-row.now{border-left-color:var(--cyan);background:rgba(31,204,204,.07);}
+  button.draw-row{cursor:pointer;transition:background .15s;}
+  button.draw-row:hover{background:var(--surface-2);}
+  button.draw-row:focus-visible{outline:2px solid var(--red);outline-offset:-2px;}
+
   @media(prefers-reduced-motion:reduce){ #wheelRotor{transition-duration:.01s;} }
-  @media(max-width:1080px){ .wheel-layout{grid-template-columns:1fr;} .wp-input{min-height:200px;} }
+  @media(max-width:1080px){
+    .wheel-layout{grid-template-columns:1fr;}
+    .wp-input{min-height:200px;}
+    .draw-list{max-height:none;}
+  }
 
   /* ---------- latitudle ---------- */
   .ldl-wrap{max-width:860px;display:flex;flex-direction:column;gap:20px;}
@@ -780,8 +857,20 @@
         <div class="meta" id="wheelMeta">nothing on the wheel yet</div>
       </div>
 
+      <div class="lb-modes" role="tablist" aria-label="Wheel mode">
+        <button class="lb-mode active" type="button" data-wmode="quick" role="tab" aria-selected="true">Quick spin</button>
+        <button class="lb-mode" type="button" data-wmode="draw" role="tab" aria-selected="false">Theme draw</button>
+      </div>
+
+      <p class="draw-intro" id="drawIntro" hidden>
+        Everyone donates one theme, written as <code>Name: Theme</code> &mdash; one line each.
+        Then the players spin one at a time. A theme is handed out <b>once</b>, and
+        <b>nobody can draw the theme they donated themselves</b>.
+      </p>
+
       <div class="wheel-layout">
         <div class="wheel-stage">
+          <div class="draw-now" id="drawNow" aria-live="polite" hidden></div>
           <div class="wheel-wrap">
             <div class="wheel-pointer"></div>
             <svg id="wheelSvg" viewBox="0 0 400 400" aria-hidden="true"><g id="wheelRotor"></g></svg>
@@ -791,15 +880,33 @@
           <div class="wheel-result" id="wheelResult" hidden></div>
         </div>
 
-        <div class="wheel-picker">
-          <div class="wp-head">
-            <span class="wp-count" id="wheelCount">0 on the wheel</span>
-            <span class="wp-hint">One per line</span>
+        <div class="wheel-side">
+          <div class="wheel-picker">
+            <div class="wp-head">
+              <span class="wp-count" id="wheelCount">0 on the wheel</span>
+              <span class="wp-hint" id="wheelHint">One per line</span>
+            </div>
+            <label class="sr-only" for="wheelInput">Wheel options, one per line</label>
+            <textarea id="wheelInput" class="wp-input" spellcheck="false" placeholder="Type or paste your options here&#10;&#10;one per line&#10;like this&#10;and this"></textarea>
+            <label class="sr-only" for="themeInput">Donated themes, one per line, written as Name: Theme</label>
+            <textarea id="themeInput" class="wp-input" spellcheck="false" hidden placeholder="One line per player &mdash; Name: Theme&#10;&#10;Thounej: Ice and fire&#10;Boomylette: One single turn&#10;Scarzor: No brakes allowed"></textarea>
+            <div class="wp-note" id="themeNote" hidden></div>
+            <div class="wp-foot">
+              <button class="wp-btn" id="wheelClear" type="button">Clear all</button>
+            </div>
           </div>
-          <label class="sr-only" for="wheelInput">Wheel options, one per line</label>
-          <textarea id="wheelInput" class="wp-input" spellcheck="false" placeholder="Type or paste your options here&#10;&#10;one per line&#10;like this&#10;and this"></textarea>
-          <div class="wp-foot">
-            <button class="wp-btn" id="wheelClear" type="button">Clear all</button>
+
+          <div class="draw-board" id="drawBoard" hidden>
+            <div class="wp-head">
+              <span class="wp-count" id="drawCount">0 of 0 drawn</span>
+              <span class="wp-hint">Click a name to go next</span>
+            </div>
+            <ol class="draw-list" id="drawList"></ol>
+            <div class="wp-foot">
+              <button class="wp-btn" id="drawCopy" type="button">Copy results</button>
+              <button class="wp-btn" id="drawUndo" type="button">Undo last</button>
+              <button class="wp-btn" id="drawReset" type="button">Reset draw</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1094,43 +1201,211 @@ function renderTopMappers(){
 }
 
 // ---- wheel -------------------------------------------------------------
-// A general-purpose spinner: the options are whatever is typed into the box,
-// one per line. Nothing here is tied to the map data.
+// One spinner, two modes.
+//
+//   Quick spin — the options are whatever is typed in the box, one per line.
+//                Nothing here is tied to the map data.
+//
+//   Theme draw — every player donates a theme, written "Name: Theme", and
+//                then every player draws one. A theme is handed out at most
+//                once, and nobody can draw the theme they donated.
+//
+// That second rule can paint the draw into a corner: if the last two players
+// are each sitting on their own theme, there is no legal finish. So before a
+// spin each candidate is test-assigned and the rest of the draw is checked
+// for a valid ending (canFinish). Candidates that would strand somebody never
+// make it onto the wheel — which is why a slice can quietly disappear late in
+// a draw. Better that than a dead end nobody can back out of.
+
 // Beyond this many slices the labels stop fitting, so the wheel draws bare
 // segments and the winner is named in the result card instead.
 const WHEEL_LABEL_MAX = 22;
-let wheelOptions = [];
+
+let wheelMode = 'quick';       // 'quick' | 'draw'
+let wheelOptions = [];         // slice labels, in slice order
+let wheelIdx = [];             // parallel: drawEntries index per slice, or null
 let wheelAngle = 0;
 let wheelSpinning = false;
 
+// theme draw state
+let drawEntries = [];          // [{ owner, ownerKey, theme }] in typed order
+let drawPlayers = [];          // [{ key, name }] unique owners, in typed order
+let drawResults = {};          // playerKey -> drawEntries index
+let drawOrder = [];            // playerKeys in the order they actually drew
+let drawCurrent = null;        // playerKey whose turn it is
+let drawSkipped = 0;           // lines that had no Name/Theme split
+
+const wheelEl = id => document.getElementById(id);
+const drawKey = s => s.trim().toLowerCase();
+const drawStarted = () => drawOrder.length > 0;
+
+// ---- quick spin input --------------------------------------------------
+
 function saveWheelOptions(){
-  try{ localStorage.setItem('lsm.wheel', document.getElementById('wheelInput').value); }catch{}
-}
-function loadWheelOptions(){
-  try{
-    const raw = localStorage.getItem('lsm.wheel');
-    if(raw) document.getElementById('wheelInput').value = raw;
-  }catch{}
+  try{ localStorage.setItem('lsm.wheel', wheelEl('wheelInput').value); }catch{}
 }
 
 // duplicate lines are kept on purpose — repeating a name is how you weight it
 function readWheelInput(){
-  wheelOptions = document.getElementById('wheelInput').value
-    .split('\n').map(s=>s.trim()).filter(Boolean);
   saveWheelOptions();
-  const n = wheelOptions.length;
-  document.getElementById('wheelCount').textContent = `${n} on the wheel`;
-  document.getElementById('wheelMeta').textContent =
-    n ? `${n} option${n===1?'':'s'} on the wheel` : 'nothing on the wheel yet';
+  rebuildWheel();
+}
+
+// ---- theme draw input --------------------------------------------------
+
+// "Name: Theme", "Name | Theme", "Name - Theme" (also – and —). The earliest
+// separator wins, so the theme itself may contain dashes and colons.
+function splitEntry(line){
+  const m = line.match(/^\s*([^:|]{1,40}?)\s*(?::|\||\s[-\u2013\u2014]\s)\s*(.+?)\s*$/);
+  if(!m) return null;
+  const owner = m[1].trim(), theme = m[2].trim();
+  if(!owner || !theme) return null;
+  return { owner, ownerKey: drawKey(owner), theme };
+}
+
+function saveDraw(){
+  try{
+    localStorage.setItem('lsm.wheel.themes', wheelEl('themeInput').value);
+    localStorage.setItem('lsm.wheel.draw', JSON.stringify({
+      text: wheelEl('themeInput').value,
+      order: drawOrder,
+      results: drawResults
+    }));
+    localStorage.setItem('lsm.wheel.mode', wheelMode);
+  }catch{}
+}
+
+function readThemeInput(){
+  const lines = wheelEl('themeInput').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const entries = [], players = [], seen = new Set();
+  let skipped = 0;
+
+  for(const line of lines){
+    const e = splitEntry(line);
+    if(!e){ skipped++; continue; }
+    entries.push(e);
+    if(!seen.has(e.ownerKey)){ seen.add(e.ownerKey); players.push({ key:e.ownerKey, name:e.owner }); }
+  }
+
+  drawEntries = entries;
+  drawPlayers = players;
+  drawSkipped = skipped;
+  pruneDrawResults();
+  saveDraw();
+  rebuildWheel();
+}
+
+// Drop anything that no longer lines up with the typed list: a player who was
+// deleted, a theme that moved, two players holding the same theme.
+function pruneDrawResults(){
+  const live = new Set(drawPlayers.map(p=>p.key));
+  const used = new Set();
+  for(const k of Object.keys(drawResults)){
+    const i = drawResults[k];
+    const e = drawEntries[i];
+    if(!live.has(k) || !e || used.has(i) || e.ownerKey === k) delete drawResults[k];
+    else used.add(i);
+  }
+  drawOrder = drawOrder.filter(k => k in drawResults);
+  for(const k of Object.keys(drawResults)) if(!drawOrder.includes(k)) drawOrder.push(k);
+  if(drawCurrent === null || !live.has(drawCurrent) || drawCurrent in drawResults) advanceDraw();
+}
+
+function advanceDraw(){
+  const next = drawPlayers.find(p => !(p.key in drawResults));
+  drawCurrent = next ? next.key : null;
+}
+
+// ---- the "nobody gets stranded" check ----------------------------------
+
+// Can every one of these players still be given a theme, under the one rule
+// that nobody takes their own? Plain augmenting-path matching: a handful of
+// people per event, so simple beats clever.
+function canFinish(playerKeys, entryIdx){
+  if(playerKeys.length === 0) return true;
+  if(entryIdx.length < playerKeys.length) return false;
+
+  const takenBy = new Map();   // entry index -> player position
+  const seat = (p, seenIdx)=>{
+    for(const ei of entryIdx){
+      if(drawEntries[ei].ownerKey === playerKeys[p]) continue;   // their own
+      if(seenIdx.has(ei)) continue;
+      seenIdx.add(ei);
+      if(!takenBy.has(ei) || seat(takenBy.get(ei), seenIdx)){
+        takenBy.set(ei, p);
+        return true;
+      }
+    }
+    return false;
+  };
+
+  let placed = 0;
+  for(let p = 0; p < playerKeys.length; p++) if(seat(p, new Set())) placed++;
+  return placed === playerKeys.length;
+}
+
+// What the current player may legally draw, and which of those still leave
+// everyone after them a way out.
+function drawCandidates(playerKey){
+  const taken = new Set(Object.values(drawResults));
+  const free = drawEntries.map((_,i)=>i).filter(i => !taken.has(i));
+  const waiting = drawPlayers
+    .filter(p => p.key !== playerKey && !(p.key in drawResults))
+    .map(p => p.key);
+
+  const legal = free.filter(i => drawEntries[i].ownerKey !== playerKey);
+  const safe = legal.filter(i => canFinish(waiting, free.filter(j => j !== i)));
+  return { free, waiting, legal, safe };
+}
+
+// ---- building the wheel -------------------------------------------------
+
+function rebuildWheel(){
+  if(wheelMode === 'quick'){
+    wheelOptions = wheelEl('wheelInput').value.split('\n').map(s=>s.trim()).filter(Boolean);
+    wheelIdx = wheelOptions.map(()=>null);
+    const n = wheelOptions.length;
+    wheelEl('wheelCount').textContent = `${n} on the wheel`;
+    wheelEl('wheelHint').textContent = 'One per line';
+    wheelEl('wheelMeta').textContent =
+      n ? `${n} option${n===1?'':'s'} on the wheel` : 'nothing on the wheel yet';
+    wheelEl('wheelEmpty').innerHTML = 'Type a couple of options<br>and they&#39;ll land on the wheel.';
+    renderWheel();
+    return;
+  }
+
+  let cand = { legal:[], safe:[] };
+  if(drawCurrent !== null) cand = drawCandidates(drawCurrent);
+  // if nothing is safe the roster itself is unwinnable — spin the legal ones
+  // anyway rather than freeze, and say so on the banner
+  const pool = cand.safe.length ? cand.safe : cand.legal;
+
+  wheelOptions = pool.map(i => drawEntries[i].theme);
+  wheelIdx = pool.slice();
+
+  const done = drawOrder.length, total = drawPlayers.length;
+  wheelEl('wheelCount').textContent = `${drawEntries.length} theme${drawEntries.length===1?'':'s'} · ${total} player${total===1?'':'s'}`;
+  wheelEl('wheelHint').textContent = 'Name: Theme';
+  wheelEl('wheelMeta').textContent = total
+    ? `${done} of ${total} drawn`
+    : 'nobody has donated a theme yet';
+  wheelEl('wheelEmpty').innerHTML = total
+    ? 'Nothing left for this player.'
+    : 'Add a line per player<br>as Name: Theme.';
+
+  renderDrawNow(cand);
+  renderDrawBoard();
+  renderThemeNote();
   renderWheel();
 }
 
 function renderWheel(){
-  const rotor = document.getElementById('wheelRotor');
-  const empty = document.getElementById('wheelEmpty');
-  const btn = document.getElementById('spinBtn');
+  const rotor = wheelEl('wheelRotor');
+  const empty = wheelEl('wheelEmpty');
+  const btn = wheelEl('spinBtn');
+  const least = wheelMode === 'draw' ? 1 : 2;   // a last player with one slice is fine
 
-  btn.disabled = wheelOptions.length < 2 || wheelSpinning;
+  btn.disabled = wheelSpinning || wheelOptions.length < least;
   empty.hidden = wheelOptions.length > 0;
   if(wheelOptions.length === 0){ rotor.innerHTML = ''; return; }
 
@@ -1162,8 +1437,90 @@ function renderWheel(){
   rotor.innerHTML = out;
 }
 
+// ---- the three draw-mode panels ----------------------------------------
+
+function renderDrawNow(cand){
+  const el = wheelEl('drawNow');
+  el.classList.remove('done','stuck');
+
+  if(drawPlayers.length === 0){ el.hidden = true; return; }
+  el.hidden = false;
+
+  if(drawCurrent === null){
+    el.classList.add('done');
+    el.innerHTML =
+      `<div class="dn-label">Draw complete</div>` +
+      `<div class="dn-name">Everyone has a theme</div>` +
+      `<div class="dn-sub">${drawOrder.length} handed out</div>`;
+    return;
+  }
+
+  const who = drawPlayers.find(p => p.key === drawCurrent);
+  const left = drawPlayers.length - drawOrder.length;
+  let sub = `${wheelOptions.length} on the wheel · ${left} still to draw`;
+
+  if(cand.legal.length === 0){
+    el.classList.add('stuck');
+    sub = 'Only their own theme is left — undo a pick or add a theme';
+  } else if(cand.safe.length === 0){
+    el.classList.add('stuck');
+    sub = 'No pick leaves everyone a theme — someone will end up with their own';
+  }
+
+  el.innerHTML =
+    `<div class="dn-label">Now drawing</div>` +
+    `<div class="dn-name">${escapeHtml(who ? who.name : '')}</div>` +
+    `<div class="dn-sub">${escapeHtml(sub)}</div>`;
+}
+
+function renderDrawBoard(){
+  const board = wheelEl('drawBoard');
+  board.hidden = drawPlayers.length === 0;
+  wheelEl('drawCount').textContent = `${drawOrder.length} of ${drawPlayers.length} drawn`;
+
+  wheelEl('drawList').innerHTML = drawPlayers.map(p=>{
+    const got = drawResults[p.key];
+    const isNow = p.key === drawCurrent;
+    const cls = got !== undefined ? 'done' : (isNow ? 'now' : 'wait');
+    const body =
+      `<span class="dr-who">${escapeHtml(p.name)}</span>` +
+      (got !== undefined
+        ? `<span class="dr-got">${escapeHtml(drawEntries[got].theme)}</span>` +
+          `<span class="dr-from">from ${escapeHtml(drawEntries[got].owner)}</span>`
+        : `<span class="dr-got">${isNow ? 'spinning now' : 'waiting'}</span>`);
+    // only a player who has not drawn is clickable — that is how you jump the queue
+    return got === undefined
+      ? `<li><button class="draw-row ${cls}" type="button" data-pkey="${escapeHtml(p.key)}">${body}</button></li>`
+      : `<li><div class="draw-row ${cls}">${body}</div></li>`;
+  }).join('');
+
+  wheelEl('drawUndo').disabled = drawOrder.length === 0;
+  wheelEl('drawReset').disabled = drawOrder.length === 0;
+  wheelEl('drawCopy').disabled = drawOrder.length === 0;
+}
+
+function renderThemeNote(){
+  const el = wheelEl('themeNote');
+  const bits = [];
+
+  if(drawSkipped) bits.push(`<span class="warn">${drawSkipped} line${drawSkipped===1?'':'s'} skipped — each one needs a name and a theme, like "Thounej: Ice and fire"</span>`);
+  if(drawEntries.length && drawEntries.length < drawPlayers.length)
+    bits.push(`<span class="warn">Only ${drawEntries.length} theme${drawEntries.length===1?'':'s'} for ${drawPlayers.length} players — somebody will come up empty</span>`);
+  if(drawStarted()) bits.push('List locked while the draw runs. Reset draw to edit it.');
+
+  el.innerHTML = bits.join('');
+  el.hidden = bits.length === 0;
+
+  const locked = drawStarted();
+  wheelEl('themeInput').readOnly = locked;
+  wheelEl('wheelClear').disabled = locked;
+  wheelEl('wheelClear').title = locked ? 'Reset the draw first' : '';
+}
+
+// ---- results -----------------------------------------------------------
+
 function showWheelResult(text){
-  const el = document.getElementById('wheelResult');
+  const el = wheelEl('wheelResult');
   el.innerHTML =
     `<div class="wr-label">You got</div>` +
     `<div class="wr-name">${escapeHtml(text)}</div>` +
@@ -1171,12 +1528,27 @@ function showWheelResult(text){
   el.hidden = false;
 }
 
+function showDrawResult(playerKey, entryIndex){
+  const who = drawPlayers.find(p => p.key === playerKey);
+  const e = drawEntries[entryIndex];
+  const el = wheelEl('wheelResult');
+  el.innerHTML =
+    `<div class="wr-label">${escapeHtml(who ? who.name : 'Player')} gets</div>` +
+    `<div class="wr-name">${escapeHtml(e.theme)}</div>` +
+    `<div class="wr-from">donated by ${escapeHtml(e.owner)}</div>`;
+  el.hidden = false;
+}
+
+// ---- spinning ----------------------------------------------------------
+
 function spinWheel(){
-  if(wheelOptions.length < 2 || wheelSpinning) return;
+  const least = wheelMode === 'draw' ? 1 : 2;
+  if(wheelOptions.length < least || wheelSpinning) return;
+  if(wheelMode === 'draw' && drawCurrent === null) return;
 
   wheelSpinning = true;
-  document.getElementById('spinBtn').disabled = true;
-  document.getElementById('wheelResult').hidden = true;
+  wheelEl('spinBtn').disabled = true;
+  wheelEl('wheelResult').hidden = true;
 
   const n = wheelOptions.length, seg = 360/n;
   const winner = Math.floor(Math.random()*n);
@@ -1189,28 +1561,122 @@ function spinWheel(){
   if(delta < 0) delta += 360;
   wheelAngle += 360*6 + delta;
 
-  const rotor = document.getElementById('wheelRotor');
+  const rotor = wheelEl('wheelRotor');
   rotor.style.transform = `rotate(${wheelAngle}deg)`;
 
-  const won = wheelOptions[winner];
-  const done = ()=>{
-    rotor.removeEventListener('transitionend', done);
+  const wonText = wheelOptions[winner];
+  const wonIdx = wheelIdx[winner];
+  const drewFor = drawCurrent;
+
+  const settled = ()=>{
+    rotor.removeEventListener('transitionend', settled);
     wheelSpinning = false;
-    showWheelResult(won);
-    renderWheel();
+    if(wheelMode === 'draw' && drewFor !== null && wonIdx !== null){
+      drawResults[drewFor] = wonIdx;
+      drawOrder.push(drewFor);
+      advanceDraw();
+      saveDraw();
+      showDrawResult(drewFor, wonIdx);
+      rebuildWheel();
+    } else {
+      showWheelResult(wonText);
+      renderWheel();
+    }
   };
-  rotor.addEventListener('transitionend', done);
+  rotor.addEventListener('transitionend', settled);
 }
 
 // drawing without replacement: drop the winner and respin from what's left
 function removeWheelOption(text){
-  const box = document.getElementById('wheelInput');
+  const box = wheelEl('wheelInput');
   const lines = box.value.split('\n');
-  const i = lines.findIndex(l=>l.trim() === text);
+  const i = lines.findIndex(l => l.trim() === text);
   if(i > -1) lines.splice(i,1);
   box.value = lines.join('\n');
-  document.getElementById('wheelResult').hidden = true;
+  wheelEl('wheelResult').hidden = true;
   readWheelInput();
+}
+
+// ---- draw controls ------------------------------------------------------
+
+function undoLastDraw(){
+  const last = drawOrder.pop();
+  if(last === undefined) return;
+  delete drawResults[last];
+  drawCurrent = last;
+  wheelEl('wheelResult').hidden = true;
+  saveDraw();
+  rebuildWheel();
+  const who = drawPlayers.find(p => p.key === last);
+  showToast(`${who ? who.name : 'That player'} is back up`);
+}
+
+function resetDraw(){
+  if(!drawOrder.length) return;
+  drawResults = {};
+  drawOrder = [];
+  advanceDraw();
+  wheelEl('wheelResult').hidden = true;
+  saveDraw();
+  rebuildWheel();
+  showToast('Draw reset — the list is editable again');
+}
+
+function copyDrawResults(){
+  const lines = drawOrder.map(k=>{
+    const who = drawPlayers.find(p => p.key === k);
+    const e = drawEntries[drawResults[k]];
+    return `${who ? who.name : k} → ${e.theme}  (from ${e.owner})`;
+  });
+  if(!lines.length){ showToast('Nothing drawn yet', null, false); return; }
+  navigator.clipboard.writeText(lines.join('\n'))
+    .then(()=>showToast(`Copied ${lines.length} result${lines.length===1?'':'s'}`))
+    .catch(()=>showToast('Could not copy', null, false));
+}
+
+function setWheelMode(mode){
+  wheelMode = mode === 'draw' ? 'draw' : 'quick';
+  const isDraw = wheelMode === 'draw';
+
+  document.querySelectorAll('[data-wmode]').forEach(b=>{
+    const on = b.dataset.wmode === wheelMode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+
+  wheelEl('wheelInput').hidden = isDraw;
+  wheelEl('themeInput').hidden = !isDraw;
+  wheelEl('drawIntro').hidden = !isDraw;
+  wheelEl('drawNow').hidden = !isDraw;
+  wheelEl('drawBoard').hidden = !isDraw;
+  wheelEl('themeNote').hidden = !isDraw;
+  wheelEl('wheelClear').textContent = isDraw ? 'Clear list' : 'Clear all';
+  wheelEl('wheelResult').hidden = true;
+  if(!isDraw){ wheelEl('wheelClear').disabled = false; wheelEl('wheelClear').title = ''; }
+
+  try{ localStorage.setItem('lsm.wheel.mode', wheelMode); }catch{}
+  if(isDraw) readThemeInput(); else rebuildWheel();
+}
+
+function initWheel(){
+  try{
+    const quick = localStorage.getItem('lsm.wheel');
+    if(quick) wheelEl('wheelInput').value = quick;
+
+    const themes = localStorage.getItem('lsm.wheel.themes');
+    if(themes) wheelEl('themeInput').value = themes;
+
+    const saved = JSON.parse(localStorage.getItem('lsm.wheel.draw') || 'null');
+    // only trust saved picks if the list they were drawn from is unchanged
+    if(saved && saved.text === wheelEl('themeInput').value){
+      if(saved.results && typeof saved.results === 'object') drawResults = saved.results;
+      if(Array.isArray(saved.order)) drawOrder = saved.order;
+    }
+  }catch{}
+
+  let mode = 'quick';
+  try{ mode = localStorage.getItem('lsm.wheel.mode') || 'quick'; }catch{}
+  setWheelMode(mode);
 }
 
 // ---- my ATs ------------------------------------------------------------
@@ -1744,16 +2210,32 @@ document.querySelectorAll('thead th[data-sort]').forEach(th=>{
 });
 
 document.getElementById('wheelInput').addEventListener('input', readWheelInput);
+document.getElementById('themeInput').addEventListener('input', readThemeInput);
 document.getElementById('wheelClear').addEventListener('click', ()=>{
-  document.getElementById('wheelInput').value = '';
+  const box = wheelMode === 'draw' ? 'themeInput' : 'wheelInput';
+  document.getElementById(box).value = '';
   document.getElementById('wheelResult').hidden = true;
-  readWheelInput();
+  if(wheelMode === 'draw') readThemeInput(); else readWheelInput();
 });
 document.getElementById('spinBtn').addEventListener('click', spinWheel);
 document.getElementById('wheelResult').addEventListener('click', (e)=>{
   if(!e.target.closest('.wr-drop')) return;
   removeWheelOption(document.querySelector('#wheelResult .wr-name').textContent);
 });
+document.querySelectorAll('[data-wmode]').forEach(b=>{
+  b.addEventListener('click', ()=>setWheelMode(b.dataset.wmode));
+});
+// jump the queue: click anyone who has not drawn yet
+document.getElementById('drawList').addEventListener('click', (e)=>{
+  const row = e.target.closest('button.draw-row');
+  if(!row || wheelSpinning) return;
+  drawCurrent = row.dataset.pkey;
+  document.getElementById('wheelResult').hidden = true;
+  rebuildWheel();
+});
+document.getElementById('drawUndo').addEventListener('click', undoLastDraw);
+document.getElementById('drawReset').addEventListener('click', resetDraw);
+document.getElementById('drawCopy').addEventListener('click', copyDrawResults);
 
 document.querySelectorAll('.lb-mode').forEach(b=>{
   b.addEventListener('click', ()=>{
@@ -1821,8 +2303,7 @@ document.querySelectorAll('.tmr-preset').forEach(b=>{
 });
 
 myLoad();
-loadWheelOptions();
-readWheelInput();
+initWheel();
 timerRender();
 loadData();
 </script>
